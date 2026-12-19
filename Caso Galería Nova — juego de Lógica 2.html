@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Caso Galería Nova — juego de Lógica</title>
+<meta name="claude:search" content="Juego de lógica por turnos con narrativa de detectives: un equipo de peritos resuelve el robo de una obra en una galería. Siete turnos con tablas de verdad, De Morgan, contrapositiva, validez, falacias, veracidad y tautologías, con puntaje y pistas. Parecido a un juego de misterio educativo.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;800&family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--wall:#e8ecef;--card:#f7f8f9;--ink:#17262b;--mute:#5a6a70;--line:#c5cdd2;--gold:#b8893a;--acc:#a3223f;--ok:#1f7a4d;--okbg:#dff0e6;--badbg:#f6dde2;--accfg:#fff;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--wall:#12181b;--card:#1b2428;--ink:#e6ebed;--mute:#95a4aa;--line:#33424a;--gold:#d4a652;--acc:#e0536f;--ok:#5fcf93;--okbg:#17352a;--badbg:#3c1d27;--accfg:#12181b;color-scheme:dark}}
+:root[data-theme="dark"]{--wall:#12181b;--card:#1b2428;--ink:#e6ebed;--mute:#95a4aa;--line:#33424a;--gold:#d4a652;--acc:#e0536f;--ok:#5fcf93;--okbg:#17352a;--badbg:#3c1d27;--accfg:#12181b;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--wall);color:var(--ink);font:16px/1.55 "Public Sans",system-ui,sans-serif}
+.wrap{max-width:960px;margin:0 auto;padding:16px}
+header{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;border-bottom:2px solid var(--ink);padding-bottom:8px}
+.logo{font:800 1.25rem "Fraunces",Georgia,serif}
+.logo span{color:var(--acc)}
+.stats{display:flex;gap:16px;font-size:.9rem;color:var(--mute)}
+.stats b{color:var(--ink)}
+h1{font:800 clamp(2rem,6vw,3.6rem)/1.05 "Fraunces",Georgia,serif;margin:28px 0 12px;max-width:14em}
+h2{font:600 1.5rem "Fraunces",Georgia,serif;margin:0 0 8px}
+h3{font:700 1rem "Public Sans",sans-serif;margin:0 0 8px}
+.lead{max-width:60ch;font-size:1.05rem}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.chip{border:1px solid var(--line);background:var(--card);padding:2px 10px;border-radius:99px;font-size:.85rem}
+.chip.role{background:var(--ink);color:var(--wall);border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:1fr 280px;gap:16px;margin-top:16px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0}
+.grid>*,.two>*{min-width:0}.panel{overflow-x:auto}
+@media (max-width:760px){.grid,.two{grid-template-columns:1fr}.wrap{padding:12px}.f{font-size:1.1rem}h1{margin-top:18px}.stats{gap:10px;font-size:.8rem}}
+.panel{background:var(--card);border:1px solid var(--line);padding:16px;border-radius:4px}
+.frame{border:6px double var(--gold);background:var(--card);padding:14px 16px;margin:12px 0}
+.f{font:600 1.35rem "Fraunces",Georgia,serif;text-align:center;padding:8px 0;overflow-x:auto}
+.plaque{font-size:.85rem;color:var(--mute);border-top:1px solid var(--line);margin-top:8px;padding-top:6px}
+ol,ul{margin:0;padding-left:1.2em}
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+td,th{text-align:left;padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n{text-align:right;white-space:nowrap}
+button{font:inherit;cursor:pointer}
+.btn{min-height:44px;touch-action:manipulation;background:var(--acc);color:var(--accfg);border:0;padding:10px 20px;font-weight:700;border-radius:3px}
+.btn:focus-visible,.opt:focus-visible,.link:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.link{background:none;border:0;color:var(--ink);text-decoration:underline;padding:4px 0}
+.opts{display:grid;gap:8px;margin:12px 0}
+.opt{min-height:48px;touch-action:manipulation;text-align:left;background:var(--card);color:var(--ink);border:2px solid var(--line);padding:10px 12px;border-radius:3px;display:flex;gap:10px}
+.opt b{color:var(--acc)}
+.opt:hover:not(:disabled){border-color:var(--ink)}
+.opt.bad{background:var(--badbg);border-color:var(--acc);opacity:.75;text-decoration:line-through}
+.opt.good{background:var(--okbg);border-color:var(--ok)}
+.dots{display:inline-flex;gap:4px;vertical-align:middle;margin-left:6px}
+.dot{width:12px;height:12px;border-radius:50%;border:2px solid var(--ink)}
+.dot.used{background:var(--acc);border-color:var(--acc)}
+.msg{border-left:4px solid var(--acc);background:var(--badbg);padding:8px 12px;margin:8px 0}
+.msg.hint{background:var(--okbg);border-color:var(--ok)}
+.banner{padding:10px 14px;font-weight:700;margin:8px 0}
+.banner.ok{background:var(--okbg);color:var(--ok)}
+.banner.no{background:var(--badbg);color:var(--acc)}
+.dec{border:2px dashed var(--gold);padding:10px 12px;margin:12px 0}
+.board li{list-style:none;display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid var(--line);font-size:.9rem}
+.board li.now{font-weight:700;color:var(--acc)}
+.bar{height:12px;border:1px solid var(--ink);position:relative;margin-top:10px}
+.bar i{display:block;height:100%;background:var(--ink)}
+.bar u{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--acc)}
+.big{font:800 4.5rem/1 "Fraunces",Georgia,serif}
+.code{color:var(--mute);font-size:.85rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div class="logo">Caso Galería <span>Nova</span></div><div class="stats" id="stats"></div></header>
+<main id="app"></main>
+</div>
+<script>
+const H=["la alarma sonó","la vitrina estaba abierta","el guardia dormía","las cámaras fallaron","la puerta trasera estaba sin llave"];
+const C=[["el cuadro está en la sala 3","la alarma de la sala 3 está activa"],["el visitante tiene entrada","el torniquete lo deja pasar"],["el guardia hizo la ronda","el registro tiene su firma"],["la vitrina fue forzada","el vidrio está roto"]];
+const ROLES=["Detective jefe","Analista de pruebas","Perito lógico","Vocero de prensa"];
+const V=b=>b?"V":"F",cap=s=>s[0].toUpperCase()+s.slice(1);
+const $=s=>document.querySelector(s);
+let R,S;
+function rf(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const pick=a=>a[Math.floor(R()*a.length)];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const sample=(a,n)=>shuf(a).slice(0,n);
+const mk=(good,bad)=>{const ops=shuf([good,...bad]);return{ops,ok:ops.indexOf(good)}};
+
+const F3=[["(p ∧ q) ∨ r",(p,q,r)=>(p&&q)||r],["p → (q ∨ r)",(p,q,r)=>!p||q||r],["(p ∨ q) ∧ ¬r",(p,q,r)=>(p||q)&&!r],["(p → q) ∧ (q → r)",(p,q,r)=>(!p||q)&&(!q||r)],["¬p ∨ (q ∧ r)",(p,q,r)=>!p||(q&&r)],["p ∧ (q ∨ ¬r)",(p,q,r)=>p&&(q||!r)]];
+function t1(){const[f,fn]=pick(F3),hs=sample(H,3);let n=0,rows=[];
+for(let m=0;m<8;m++){const p=!!(m&4),q=!!(m&2),r=!!(m&1),v=fn(p,q,r);if(v)n++;rows.push(V(p)+V(q)+V(r)+"→"+V(v))}
+const s=new Set([n]);while(s.size<4)s.add(Math.floor(R()*9));
+const o=mk(String(n),[...s].filter(x=>x!==n).map(String));
+return{...o,hist:"La fiscalía resume su informe en una fórmula lógica y pide verificar cuándo se sostiene.",
+q:`<p>Sea <b>p</b>: ${hs[0]}; <b>q</b>: ${hs[1]}; <b>r</b>: ${hs[2]}.</p><div class="f">${f}</div><p>¿En cuántas de las 8 filas de su tabla de verdad la fórmula es verdadera?</p>`,
+hint:"Evalúa cada una de las 8 combinaciones por separado y cuenta solo las que dan V.",
+proc:["Se arman las 8 combinaciones de valores de p, q y r.","Filas (pqr → resultado): "+rows.join(" · "),`La fórmula es verdadera en ${n} filas.`],
+dec:`La fiscalía solo admite como prueba las ${n} combinaciones en las que su informe se sostiene.`}}
+
+function t2(){const[p,q]=sample(H,2),and=R()<.5;
+const o=mk(and?"¬p ∨ ¬q":"¬p ∧ ¬q",and?["¬p ∧ ¬q","p ∨ q","¬p ∧ q"]:["¬p ∨ ¬q","p ∧ q","p ∨ ¬q"]);
+return{...o,hist:"La defensa niega la versión de la fiscalía y el juez pide reformular la negación.",
+q:`<p>Sea <b>p</b>: ${p}; <b>q</b>: ${q}. La defensa afirma:</p><div class="f">${and?"¬(p ∧ q)":"¬(p ∨ q)"}</div><p>¿Cuál fórmula es lógicamente equivalente?</p>`,
+hint:"Al negar un paréntesis, el conectivo cambia: la y se vuelve o, y la o se vuelve y.",
+proc:["Ley de De Morgan: ¬(p ∧ q) ≡ ¬p ∨ ¬q, y ¬(p ∨ q) ≡ ¬p ∧ ¬q.",`Aplicada aquí: ${and?"¬(p ∧ q) ≡ ¬p ∨ ¬q":"¬(p ∨ q) ≡ ¬p ∧ ¬q"}.`],
+dec:and?"El juez acepta que basta con que una de las dos cosas sea falsa para dudar de la versión.":"El juez acepta que, si ninguna de las dos ocurrió, la versión de la fiscalía cae completa."}}
+
+function t3(){const[P,Q]=pick(C);
+const o=mk("¬q → ¬p",["q → p","¬p → ¬q","p → ¬q"]);
+return{...o,hist:"El reglamento de seguridad de la galería está escrito como condicional y hay que leerlo bien.",
+q:`<p>Sea <b>p</b>: ${P}; <b>q</b>: ${Q}. El reglamento dice:</p><div class="f">p → q</div><p>¿Cuál es su contrapositiva, la única forma que siempre es equivalente?</p>`,
+hint:"La contrapositiva invierte el orden y niega ambas partes.",
+proc:["Contrapositiva de p → q: ¬q → ¬p (equivalente).","q → p es la recíproca y ¬p → ¬q es la inversa: no son equivalentes a la original."],
+dec:"Se corrige el protocolo: si falla lo que debía cumplirse, se asume que la condición inicial no ocurrió."}}
+
+function t4(){const[P,Q]=pick(C);
+const FM={mp:["Modus ponens (válido)",[`Si ${P}, entonces ${Q}.`,`${cap(P)}.`,`Por lo tanto, ${Q}.`]],
+mt:["Modus tollens (válido)",[`Si ${P}, entonces ${Q}.`,`No es cierto que ${Q}.`,`Por lo tanto, no es cierto que ${P}.`]],
+ac:["Afirmación del consecuente (inválido)",[`Si ${P}, entonces ${Q}.`,`${cap(Q)}.`,`Por lo tanto, ${P}.`]],
+na:["Negación del antecedente (inválido)",[`Si ${P}, entonces ${Q}.`,`No es cierto que ${P}.`,`Por lo tanto, no es cierto que ${Q}.`]]};
+const k=pick(Object.keys(FM)),all=Object.values(FM).map(x=>x[0]);
+const o=mk(FM[k][0],all.filter(x=>x!==FM[k][0]));
+const why={mp:"Se afirma el antecedente y se concluye el consecuente: la forma es válida.",mt:"Se niega el consecuente y se niega el antecedente: la forma es válida.",ac:"Que el consecuente sea cierto no obliga a que el antecedente lo sea: puede haber otras causas.",na:"Que el antecedente sea falso no obliga a que el consecuente lo sea: puede ocurrir por otra razón."};
+return{...o,hist:"El perito presenta su razonamiento al comité. Hay que decidir si la forma del argumento es confiable.",
+q:`<div class="f" style="font-size:1.05rem;text-align:left">${FM[k][1].map(x=>x).join("<br>")}</div><p>¿Qué forma tiene este argumento?</p>`,
+hint:"Mira qué parte del condicional se afirma o se niega en la segunda línea, y qué se concluye.",
+proc:["Forma: "+FM[k][0]+".",why[k]],
+dec:k==="mp"||k==="mt"?"El comité acepta la conclusión del perito como prueba sólida.":"El comité rechaza la conclusión: el argumento no garantiza lo que afirma."}}
+
+const FA={"Ad hominem":["No crean su análisis de la alarma: ese perito es un aficionado que ni terminó la universidad.","¿Va a creerle a una periodista que perdió su empleo? Su informe sobre el robo no vale."],
+"Falsa dicotomía":["O la galería contrata más guardias o aceptamos que nos roben todo; no hay otra opción.","O está con la dirección o está contra el museo."],
+"Apelación a la popularidad":["Miles de usuarios en redes dicen que fue el director, así que tiene que ser él.","Todo el barrio cree que fue el vigilante, así que es culpable."],
+"Pendiente resbaladiza":["Si dejamos que un visitante toque una obra, mañana todos las tocarán y en un año no quedará museo.","Si permitimos una cámara apagada, pronto nadie vigilará y la galería quebrará."],
+"Hombre de paja":["Pedí revisar las cámaras y usted responde que quiero tratar a todo el personal como criminales.","Propuse cerrar una sala por seguridad y me acusan de querer acabar con el arte."]};
+function t5(){const k=pick(Object.keys(FA)),txt=pick(FA[k]);
+const o=mk(k,sample(Object.keys(FA).filter(x=>x!==k),3));
+const def={"Ad hominem":"ataca a la persona en vez de refutar su argumento.","Falsa dicotomía":"presenta solo dos opciones cuando existen más.","Apelación a la popularidad":"da por cierto algo porque mucha gente lo cree.","Pendiente resbaladiza":"predice una cadena de consecuencias extremas sin pruebas.","Hombre de paja":"deforma la postura del otro para atacar una versión exagerada."};
+return{...o,hist:"La noticia del robo se vuelve viral y la vocería debe separar los argumentos de las falacias.",
+q:`<div class="f" style="font-size:1.1rem;font-style:italic">“${txt}”</div><p>¿Qué falacia contiene esta declaración?</p>`,
+hint:"Pregúntate si el texto aporta pruebas o si ataca, exagera, simplifica o apela a la masa.",
+proc:[`Falacia: ${k}.`,`Esta falacia ${def[k]}`],
+dec:"La vocería publica un comunicado que responde solo con hechos y deja de lado las falacias."}}
+
+function t6(){const[X,Y]=sample(["Valeria","Mateo","Camila","Andrés"],2),v=R()<.5;
+const ops=[`${X} dice la verdad y ${Y} miente`,`${X} miente y ${Y} dice la verdad`,"Ambos dicen la verdad","Ambos mienten"];
+const good=v?ops[0]:ops[1],o=mk(good,ops.filter(x=>x!==good));
+return{...o,hist:"Dos sospechosos declaran. Se sabe que cada uno siempre dice la verdad o siempre miente.",
+q:`<p>${X} declara: <i>${v?"“Al menos uno de los dos miente.”":"“Los dos mentimos.”"}</i></p><p>${Y} no dice nada. ¿Quién dice la verdad?</p>`,
+hint:v?`Supón que ${X} miente y revisa si su frase puede ser falsa y a la vez cierta.`:`Supón que ${X} dice la verdad y revisa si se contradice.`,
+proc:v?[`Si ${X} mintiera, su frase sería falsa: nadie miente. Pero ${X} mentiría: contradicción.`,`Entonces ${X} dice la verdad, por lo que al menos uno miente: ${Y}.`]:[`Si ${X} dijera la verdad, ambos mentirían, incluido ${X}: contradicción.`,`Entonces ${X} miente, por lo que no es cierto que ambos mientan: ${Y} dice la verdad.`],
+dec:`Se cita de nuevo a ${v?Y:X}: su declaración es la que no resiste el análisis.`}}
+
+const TA=[["p ∨ ¬p",(p,q)=>p||!p],["(p ∧ q) → p",(p,q)=>!(p&&q)||p],["p → (q → p)",(p,q)=>!p||(!q||p)],["(p → q) ∨ (q → p)",(p,q)=>(!p||q)||(!q||p)]];
+const NT=[["p ∧ q",(p,q)=>p&&q],["p ∨ q",(p,q)=>p||q],["p ↔ q",(p,q)=>p===q],["(p ∨ q) → p",(p,q)=>!(p||q)||p],["p → (p ∧ q)",(p,q)=>!p||(p&&q)]];
+function t7(){const g=pick(TA),b=sample(NT,3),o=mk(g[0],b.map(x=>x[0]));
+const rows=fn=>[[1,1],[1,0],[0,1],[0,0]].map(([p,q])=>`${V(p)}${V(q)}→${V(fn(!!p,!!q))}`).join(" · ");
+return{...o,hist:"Para cerrar el caso, el archivo exige una afirmación que ninguna prueba futura pueda refutar.",
+q:`<p>¿Cuál de estas fórmulas es una tautología, es decir, verdadera en todas las filas de su tabla?</p>`,
+hint:"Una tautología no depende de los valores de p y q. Prueba las 4 combinaciones de cada fórmula.",
+proc:[`${g[0]} es una tautología. Filas (pq → resultado): ${rows(g[1])}.`,"Las demás tienen al menos una fila falsa, por lo que no son tautologías."],
+dec:"El archivo cierra el caso con una afirmación irrefutable: ninguna prueba nueva puede contradecirla."}}
+
+const T=[[t1,"Informe de la fiscalía","Tablas de verdad"],[t2,"La defensa niega","Negación y De Morgan"],[t3,"El reglamento","Condicional y contrapositiva"],[t4,"El argumento del perito","Validez de argumentos"],[t5,"Ruido en redes","Falacias"],[t6,"Dos sospechosos","Veracidad y contradicción"],[t7,"Cierre del caso","Tautologías"]];
+
+function newGame(seed){const m=(location.hash.match(/partida-(\d+)/)||[])[1];
+seed=seed||(m&&+m)||Math.floor(Math.random()*9e7)+1e7;R=rf(seed);
+S={seed,i:-1,pts:0,res:[],cur:null,tries:0,hint:false,closed:false,wrong:new Set(),msg:""};
+try{history.replaceState(null,"","#partida-"+seed)}catch(e){}
+render()}
+function load(){const t=T[S.i];S.cur={...t[0](),title:t[1],tema:t[2],rol:ROLES[S.i%4]};S.tries=0;S.hint=false;S.closed=false;S.wrong=new Set();S.msg=""}
+function next(){S.i++;if(S.i<7)load();render();window.scrollTo(0,0)}
+function ask(i){const c=S.cur;if(S.closed||S.wrong.has(i))return;S.tries++;
+if(i===c.ok)return end(true);
+S.wrong.add(i);if(S.tries>=3)return end(false);
+S.msg=`Esa opción no es correcta. Quedan ${3-S.tries} intentos.`;render()}
+function end(win){const c=S.cur;let p=0;if(win)p=Math.max(10,[100,70,40][S.tries-1]-(S.hint?20:0));
+S.pts+=p;S.last=p;S.win=win;S.closed=true;S.res.push({i:S.i,p,title:c.title,tema:c.tema,dec:c.dec});render()}
+function hint(){S.hint=true;render()}
+
+const L="ABCD";
+function board(){return`<div class="panel board"><h3>Tablero del caso</h3><ul>${T.map((t,k)=>{const r=S.res.find(x=>x.i===k);return`<li class="${k===S.i&&!r?"now":""}"><span>${k+1}. ${t[1]}</span><span>${r?(r.p?"+"+r.p:"0"):k===S.i?"en curso":"–"}</span></li>`}).join("")}</ul><div class="bar" aria-label="Avance hacia la meta"><i style="width:${S.pts/7}%"></i><u style="left:${500/7}%"></u></div><div class="code">Meta: 500 de 700 puntos</div></div>`}
+
+function render(){
+$("#stats").innerHTML=`<span>Turno <b>${Math.max(0,Math.min(S.i+(S.closed?1:0),7))}/7</b></span><span>Puntos <b>${S.pts}</b></span><span>Meta <b>500</b></span>`;
+const a=$("#app");
+if(S.i<0){a.innerHTML=`<h1>Siete turnos para cerrar el caso</h1>
+<p class="lead">Una obra desapareció de la Galería Nova. Ustedes son el equipo de peritos lógicos: cada turno trae informes, declaraciones y argumentos que solo se resuelven con razonamiento correcto.</p>
+<div class="chips">${T.map(t=>`<span class="chip">${t[2]}</span>`).join("")}</div>
+<div class="two"><div class="panel"><h3>Cómo se juega</h3><ol><li>Equipos de 1 a 4. Cada turno lo lidera un rol distinto: detective jefe, analista de pruebas, perito lógico y vocero de prensa.</li><li>Cada turno plantea un problema con datos nuevos en cada partida.</li><li>Discutan y elijan una opción. Hay 3 intentos.</li><li>Pueden pedir una pista, pero cuesta 20 puntos.</li><li>Al cerrar el turno aparecen el procedimiento y la decisión del caso.</li></ol></div>
+<div class="panel"><h3>Puntaje y victoria</h3><table><tr><td>Acierto al 1.er intento</td><td class="n">100</td></tr><tr><td>Acierto al 2.º intento</td><td class="n">70</td></tr><tr><td>Acierto al 3.er intento</td><td class="n">40</td></tr><tr><td>Uso de la pista</td><td class="n">−20</td></tr><tr><td>Turno sin acierto</td><td class="n">0</td></tr></table><p><b>Ganan</b> con 500 puntos o más, de un máximo de 700. Con 650 o más, obtienen el rango de Fiscal general. Con pista, un acierto vale como mínimo 10 puntos.</p></div></div>
+<button class="btn" id="go">Abrir el caso</button> <span class="code">Código de partida: partida-${S.seed}</span>`;
+$("#go").onclick=next;return}
+if(S.i>=7){const w=S.pts>=500,rk=S.pts>=650?"Fiscal general":S.pts>=500?"Perito titular":S.pts>=300?"Perito en formación":"Aprendiz de peritaje";
+a.innerHTML=`<p class="code">Resultado del equipo</p><div class="big">${S.pts}<small style="font-size:1.4rem;color:var(--mute)"> / 700</small></div>
+<div class="banner ${w?"ok":"no"}">${w?"CASO CERRADO":"CASO ABIERTO: no alcanzaron la meta"}</div><p>Rango obtenido: <b>${rk}</b>. ${w?"Con sus decisiones, la galería recupera la obra.":"Revisen los procedimientos y vuelvan a intentarlo."}</p>
+<div class="panel"><h3>Decisiones del caso</h3><table>${S.res.map(r=>`<tr><td>${r.i+1}. ${r.title}<br><small>${r.tema}</small></td><td class="n">${r.p} / 100</td><td>${r.dec}</td></tr>`).join("")}</table></div>
+<p><button class="btn" id="again">Jugar de nuevo</button> <span class="code">Código: partida-${S.seed}</span></p>`;
+$("#again").onclick=()=>{location.hash="";newGame(Math.floor(Math.random()*9e7)+1e7)};return}
+const c=S.cur;
+a.innerHTML=`<div class="grid"><section class="panel"><div class="chips"><span class="chip role">Turno de: ${c.rol}</span><span class="chip">${c.tema}</span></div>
+<h2>${S.i+1}. ${c.title}</h2><p>${c.hist}</p>
+<div class="frame">${c.q}<div class="plaque">Archivo del caso, turno ${S.i+1}</div></div>
+<div class="opts">${c.ops.map((o,k)=>`<button class="opt ${S.closed&&k===c.ok?"good":S.wrong.has(k)?"bad":""}" data-k="${k}" ${S.closed||S.wrong.has(k)?"disabled":""}><b>${L[k]}</b><span>${o}</span></button>`).join("")}</div>
+<div>Intentos <span class="dots">${[0,1,2].map(k=>`<span class="dot ${k<S.tries?"used":""}"></span>`).join("")}</span> ${S.closed?"":S.hint?"<span class=code>Pista usada</span>":`<button class="link" id="hb">Pedir pista (−20 pts)</button>`}</div>
+${S.hint?`<div class="msg hint"><b>Pista.</b> ${c.hint}</div>`:""}
+${S.msg&&!S.closed?`<div class="msg">${S.msg}</div>`:""}
+${S.closed?`<div class="banner ${S.win?"ok":"no"}">${S.win?`TURNO RESUELTO: +${S.last} puntos`:"TURNO CERRADO SIN ACIERTO: 0 puntos"}</div><h3>Procedimiento</h3><ol>${c.proc.map(x=>`<li>${x}</li>`).join("")}</ol><div class="dec"><b>Decisión del caso.</b> ${c.dec}</div><button class="btn" id="nx">${S.i<6?"Siguiente turno":"Ver resultado final"}</button>`:""}
+</section>${board()}</div>`;
+document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>ask(+b.dataset.k));
+const hb=$("#hb");if(hb)hb.onclick=hint;const nx=$("#nx");if(nx)nx.onclick=next}
+newGame();
+</script>
+</body>
+</html>
